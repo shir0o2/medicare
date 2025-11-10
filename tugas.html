@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Medicare</title>
+<style>
+:root{
+  --blue:#1e90ff; --dark:#083b76; --bg:#f3f7ff; --card:#fff;
+  --muted:#6b7b8d; --radius:12px; --shadow:0 6px 18px rgba(11,132,217,0.08);
+  font-family: Poppins, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#123;overflow-x:hidden}
+header.appbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:16px;padding:14px 18px;background:linear-gradient(90deg,var(--blue),var(--dark));
+  color:#fff;position:sticky;top:0;z-index:50;
+}
+.app-title{font-weight:700;font-size:18px}
+.logout{background:#ff4d4d;border:0;color:#fff;padding:8px 10px;border-radius:8px;cursor:pointer}
+nav.primary{display:flex;gap:8px;justify-content:center;padding:8px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,0.06)}
+nav.primary button{border:1px solid var(--blue);background:#fff;color:var(--blue);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+nav.primary button.active{background:linear-gradient(90deg,var(--blue),var(--dark));color:#fff;border-color:transparent}
+.container{max-width:1000px;margin:20px auto;padding:0 18px}
+.hidden{display:none}
+.section{min-height:70vh;animation:fade 0.32s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.login-box{max-width:360px;margin:80px auto;background:var(--card);padding:20px;border-radius:12px;box-shadow:var(--shadow);text-align:center}
+input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #d7dbe6;margin-top:8px;font-size:14px}
+.btn{background:var(--blue);color:#fff;border:0;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+.small{color:var(--muted);font-size:13px}
+.pop-list{display:flex;flex-direction:column;gap:8px}
+.pop-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:#fbfdff;border:1px solid rgba(11,132,217,0.04)}
+.search-row{display:flex;gap:8px;align-items:center}
+@media (max-width:600px){ .app-title{font-size:16px} .nav-wrap{padding:0 8px} }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login" class="login-view">
+  <div class="login-box card">
+    <h2>Medicare</h2>
+    <p class="small">Masuk untuk mulai — cukup masukkan nama</p>
+    <input id="username" placeholder="Nama Anda">
+    <button class="btn" style="margin-top:12px" onclick="login()">Masuk</button>
+  </div>
+</section>
+
+<!-- MAIN APP -->
+<section id="app" class="hidden">
+  <header class="appbar">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="app-title">Medicare</div>
+      <div id="greeting" class="small" style="opacity:0.9"></div>
+    </div>
+    <div>
+      <button class="logout" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <nav class="primary" role="navigation" aria-label="Main navigation">
+    <button id="nav-home" onclick="navigate('home')" class="active">Beranda</button>
+    <button id="nav-info" onclick="navigate('info')">Informasi</button>
+    <button id="nav-inbox" onclick="navigate('inbox')">Kotak Masuk</button>
+  </nav>
+
+  <div class="container">
+
+    <!-- BERANDA -->
+    <section id="home" class="section">
+      <div class="card">
+        <h2 style="margin:0">Halo, <span id="userName"></span> 👋</h2>
+        <p class="small">Informasi kesehatan dan akses konsultasi cepat.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Tips Sehat Hari Ini</h3>
+          <ul>
+            <li>Minum minimal 8 gelas air per hari.</li>
+            <li>Istirahat cukup & kurangi stres.</li>
+            <li>Aktif bergerak 30 menit setiap hari.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Obat Paling Sering Dicari</h3>
+          <div id="popularDrugs" class="pop-list">
+            <!-- Diisi dinamis -->
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Penyakit Paling Sering Dicari</h3>
+          <div id="popularDiseases" class="pop-list">
+            <!-- Diisi dinamis -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Konsultasi (tetap di Beranda) -->
+      <div class="card" style="margin-top:14px">
+        <h3>Konsultasi Dokter</h3>
+        <p class="small">Isi keluhan, lalu kirim — nanti ditinjau dokter.</p>
+        <label>Nama</label>
+        <input id="namaKonsultasi" placeholder="Nama lengkap">
+        <label>Keluhan</label>
+        <textarea id="pesanKonsultasi" rows="4" placeholder="Tulis keluhan Anda"></textarea>
+        <label>Kontak (HP / Email)</label>
+        <input id="kontakKonsultasi" placeholder="Kontak yang bisa dihubungi">
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn" onclick="kirimPesan()">Kirim ke Dokter</button>
+          <button class="btn" style="background:#36b37e" onclick="navigate('inbox')">Lihat Kotak Masuk</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INFORMASI (search obat + penyakit) -->
+    <section id="info" class="section hidden">
+      <div class="card">
+        <h2>Informasi (Cari Obat & Penyakit)</h2>
+        <p class="small">Ketik kata kunci untuk mencari nama obat atau penyakit. Hasil menampilkan kedua kategori sekaligus.</p>
+        <div class="search-row" style="margin-top:10px">
+          <input id="q" placeholder="Cari... (mis. paracetamol / flu)" onkeydown="if(event.key==='Enter') doSearch()">
+          <button class="btn" onclick="doSearch()">Cari</button>
+        </div>
+      </div>
+
+      <div id="searchResults"></div>
+    </section>
+
+    <!-- KOTAK MASUK -->
+    <section id="inbox" class="section hidden">
+      <div class="card">
+        <h2>Kotak Masuk</h2>
+        <p class="small">Pesan yang Anda kirim dan balasan dokter (jika ada) akan tampil di sini.</p>
+      </div>
+      <div id="inboxList"></div>
+    </section>
+
+  </div>
+</section>
+
+<script>
+// ---------- Sample dataset ----------
+const DRUGS = [
+  {id:'paracetamol', name:'Paracetamol', info:'Pereda nyeri & penurun demam. Dosis umum 500-1000 mg.'},
+  {id:'ibuprofen', name:'Ibuprofen', info:'NSAID, anti-peradangan dan pereda nyeri.'},
+  {id:'amoxicillin', name:'Amoxicillin', info:'Antibiotik spektrum luas untuk infeksi bakteri.'},
+  {id:'vitaminc', name:'Vitamin C', info:'Mendukung daya tahan tubuh.'},
+  {id:'omeprazole', name:'Omeprazole', info:'Pengurang asam lambung (GERD).'}
+];
+const DISEASES = [
+  {id:'flu', name:'Flu', info:'Infeksi saluran pernapasan, gejala demam, batuk.'},
+  {id:'demam', name:'Demam', info:'Kenaikan suhu tubuh akibat infeksi/reaksi tubuh.'},
+  {id:'batuk', name:'Batuk', info:'Refleks untuk membersihkan saluran napas.'},
+  {id:'diabetes', name:'Diabetes', info:'Gangguan metabolisme gula darah.'},
+  {id:'hipertensi', name:'Hipertensi', info:'Tekanan darah tinggi.'}
+];
+
+// ---------- Helpers ----------
+function saveJSON(key,obj){localStorage.setItem(key,JSON.stringify(obj))}
+function loadJSON(key,def){try{return JSON.parse(localStorage.getItem(key))||def}catch(e){return def}}
+
+// ---------- Initialize storage for search counts ----------
+if(!localStorage.getItem('searchCounts')){
+  const init = {drugs:{},diseases:{}};
+  DRUGS.forEach(d=>init.drugs[d.id]=0);
+  DISEASES.forEach(s=>init.diseases[s.id]=0);
+  saveJSON('searchCounts',init);
+}
+
+// ---------- Navigation ----------
+function navigate(page){
+  document.querySelectorAll('nav.primary button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));
+  if(page==='home'){ document.getElementById('nav-home').classList.add('active'); document.getElementById('home').classList.remove('hidden'); }
+  if(page==='info'){ document.getElementById('nav-info').classList.add('active'); document.getElementById('info').classList.remove('hidden'); }
+  if(page==='inbox'){ document.getElementById('nav-inbox').classList.add('active'); document.getElementById('inbox').classList.remove('hidden'); showInbox(); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ---------- Login / Logout ----------
+function login(){
+  const nama = document.getElementById('username').value.trim();
+  if(!nama) return alert('Masukkan nama Anda');
+  localStorage.setItem('user', nama);
+  document.getElementById('userName').innerText = nama;
+  document.getElementById('greeting').innerText = nama;
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').classList.remove('hidden');
+  // set default display home
+  navigate('home');
+  renderPopular();
+  showInbox();
+}
+function logout(){
+  localStorage.removeItem('user');
+  document.getElementById('login').style.display = '';
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('username').value = '';
+}
+
+// ---------- Konsultasi: kirim pesan ----------
+function kirimPesan(){
+  const nama = document.getElementById('namaKonsultasi').value.trim();
+  const pesan = document.getElementById('pesanKonsultasi').value.trim();
+  const kontak = document.getElementById('kontakKonsultasi').value.trim();
+  if(!nama || !pesan || !kontak) return alert('Semua kolom harus diisi!');
+  const arr = loadJSON('pesanDokter',[]);
+  arr.unshift({id:Date.now(), nama, pesan, kontak, waktu:new Date().toLocaleString(), read:false});
+  saveJSON('pesanDokter',arr);
+  alert('Pesan berhasil dikirim. Silakan tunggu balasan dokter di Kotak Masuk.');
+  // clear
+  document.getElementById('namaKonsultasi').value='';
+  document.getElementById('pesanKonsultasi').value='';
+  document.getElementById('kontakKonsultasi').value='';
+  navigate('inbox');
+}
+
+// ---------- Inbox untuk pasien (lihat pesan + balasan) ----------
+function showInbox(){
+  const list = loadJSON('pesanDokter',[]);
+  const replies = loadJSON('balasanDokter',{}); // object keyed by pesan.id or nama
+  const container = document.getElementById('inboxList');
+  container.innerHTML = '';
+  if(list.length===0){
+    container.innerHTML = '<div class="card small">Belum ada pesan konsultasi.</div>';
+    return;
+  }
+  list.forEach(p=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    const balasanText = replies[p.id] || replies[p.nama] || '';
+    card.innerHTML = `<b>${escapeHtml(p.nama)}</b> <span class="small">(${escapeHtml(p.kontak)})</span>
+      <p style="margin:8px 0">${escapeHtml(p.pesan)}</p>
+      <small class="small">${p.waktu}</small>
+      <hr style="margin:10px 0">
+      <div><b>Balasan Dokter:</b>
+        <div style="margin-top:8px">${balasanText ? `<div style="background:#fbfdff;padding:10px;border-radius:8px">${escapeHtml(balasanText)}</div>` : `<span class="small">Belum ada balasan.</span>`}</div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+// ---------- Search (gabungan obat + penyakit) ----------
+function doSearch(){
+  const q = (document.getElementById('q').value||'').trim().toLowerCase();
+  const container = document.getElementById('searchResults');
+  container.innerHTML = '';
+  if(!q) { container.innerHTML = '<div class="card small">Masukkan kata kunci untuk mencari.</div>'; return; }
+  const foundDrugs = DRUGS.filter(d=> (d.name + ' ' + d.info).toLowerCase().includes(q) || d.id.includes(q));
+  const foundDiseases = DISEASES.filter(s=> (s.name + ' ' + s.info).toLowerCase().includes(q) || s.id.includes(q));
+  // update searchCounts for found items (increment)
+  const counts = loadJSON('searchCounts',{drugs:{},diseases:{}});
+  foundDrugs.forEach(d=>{ counts.drugs[d.id] = (counts.drugs[d.id]||0) + 1; });
+  foundDiseases.forEach(s=>{ counts.diseases[s.id] = (counts.diseases[s.id]||0) + 1; });
+  saveJSON('searchCounts',counts);
+  renderPopular();
+
+  if(foundDrugs.length===0 && foundDiseases.length===0){
+    container.innerHTML = '<div class="card small">Tidak ditemukan hasil untuk "'+escapeHtml(q)+'".</div>';
+    return;
+  }
+  if(foundDrugs.length){
+    const block = document.createElement('div'); block.className='card';
+    block.innerHTML = '<h3>Hasil Obat</h3>';
+    foundDrugs.forEach(d=>{
+      const el = document.createElement('div'); el.className='card';
+      el.style.marginBottom='8px';
+      el.innerHTML = `<b>${escapeHtml(d.name)}</b><div class="small" style="margin-top:6px">${escapeHtml(d.info)}</div>
+        <div style="margin-top:8px"><button class="btn" onclick="viewDrug('${d.id}')">Lihat</button></div>`;
+      block.appendChild(el);
+    });
+    container.appendChild(block);
+  }
+  if(foundDiseases.length){
+    const block2 = document.createElement('div'); block2.className='card';
+    block2.innerHTML = '<h3>Hasil Penyakit</h3>';
+    foundDiseases.forEach(s=>{
+      const el = document.createElement('div'); el.className='card';
+      el.style.marginBottom='8px';
+      el.innerHTML = `<b>${escapeHtml(s.name)}</b><div class="small" style="margin-top:6px">${escapeHtml(s.info)}</div>
+        <div style="margin-top:8px"><button class="btn" onclick="viewDisease('${s.id}')">Lihat</button></div>`;
+      block2.appendChild(el);
+    });
+    container.appendChild(block2);
+  }
+}
+
+// simple view functions (modal-like)
+function viewDrug(id){
+  const d = DRUGS.find(x=>x.id===id);
+  alert(`${d.name}\n\n${d.info}`);
+}
+function viewDisease(id){
+  const s = DISEASES.find(x=>x.id===id);
+  alert(`${s.name}\n\n${s.info}`);
+}
+
+// ---------- Popular rendering ----------
+function renderPopular(){
+  const counts = loadJSON('searchCounts',{drugs:{},diseases:{}});
+  const drugList = Object.entries(counts.drugs || {}).map(([id,c])=>{
+    const info = DRUGS.find(d=>d.id===id);
+    return {id,name:info?info.name:id,count:c};
+  }).sort((a,b)=>b.count-a.count).slice(0,5);
+  const diseaseList = Object.entries(counts.diseases || {}).map(([id,c])=>{
+    const info = DISEASES.find(s=>s.id===id);
+    return {id,name:info?info.name:id,count:c};
+  }).sort((a,b)=>b.count-a.count).slice(0,5);
+
+  const pd = document.getElementById('popularDrugs'); pd.innerHTML='';
+  if(drugList.length===0) pd.innerHTML='<div class="small">Belum ada pencarian obat.</div>';
+  drugList.forEach(item=>{
+    const el = document.createElement('div'); el.className='pop-item';
+    el.innerHTML = `<div>${escapeHtml(item.name)}</div><div class="small">${item.count}</div>`;
+    pd.appendChild(el);
+  });
+
+  const ps = document.getElementById('popularDiseases'); ps.innerHTML='';
+  if(diseaseList.length===0) ps.innerHTML='<div class="small">Belum ada pencarian penyakit.</div>';
+  diseaseList.forEach(item=>{
+    const el = document.createElement('div'); el.className='pop-item';
+    el.innerHTML = `<div>${escapeHtml(item.name)}</div><div class="small">${item.count}</div>`;
+    ps.appendChild(el);
+  });
+}
+
+// ---------- Utilities ----------
+function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+// ---------- Load initial UI state ----------
+(function init(){
+  // if already logged in, show app
+  const user = localStorage.getItem('user');
+  if(user){
+    document.getElementById('userName').innerText = user;
+    document.getElementById('greeting').innerText = user;
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('app').classList.remove('hidden');
+  }
+  renderPopular();
+  showInbox();
+})();
+
+// ---------- Expose functions to window for inline handlers ----------
+window.navigate = navigate;
+window.login = login;
+window.logout = logout;
+window.doSearch = doSearch;
+window.kirimPesan = kirimPesan;
+window.showInbox = showInbox;
+window.viewDrug = viewDrug;
+window.viewDisease = viewDisease;
+
+// ---------- Doctor reply handling note ----------
+/*
+  Dokter panel (file terpisah: emedicine-doctor.html) akan menulis balasan ke:
+    localStorage.balasanDokter
+  Format balasan bisa keyed by pesan.id (lebih aman) atau nama pasien.
+  Contoh:
+    let b = loadJSON('balasanDokter', {});
+    b[pesanId] = "Balasan dari dr. A";
+    saveJSON('balasanDokter', b);
+  Halaman inbox pasien akan membaca field itu.
+*/
+</script>
+</body>
+</html>
